@@ -1,0 +1,31 @@
+services:
+  mongodb:
+    image: mongo:latest
+    container_name: mongodb
+    restart: always
+    ports:
+      - "27027:27017"
+    volumes:
+      - ./mongo_data:/data/db
+
+  fastapi:
+    build: ./fastapi
+    container_name: fastapi_app
+    restart: always
+    depends_on:
+      - mongodb
+    environment:
+      - MONGO_URL=mongodb://mongodb:27017
+    ports:
+      - "8000:8000"
+
+  apache:
+    image: httpd:latest
+    container_name: apache_server
+    restart: always
+    depends_on:
+      - fastapi
+    ports:
+      - "8090:80"
+    volumes:      
+      - ./htdocs:/usr/local/apache2/htdocs
